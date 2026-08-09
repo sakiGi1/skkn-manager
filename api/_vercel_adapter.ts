@@ -31,9 +31,14 @@ export function handleVercel(netlifyHandler: Handler) {
       } else if (req.body !== undefined && req.body !== null) {
         body = typeof req.body === 'string' ? req.body : JSON.stringify(req.body);
       } else {
-        // Fallback: Read raw body stream if not pre-parsed
-        const rawBody = await getRawBody(req);
-        body = rawBody.toString('utf-8');
+        // Fallback: Read raw body stream only if there is content and it wasn't pre-parsed
+        const contentLength = parseInt(req.headers['content-length'] ?? '0', 10);
+        if (contentLength > 0) {
+          const rawBody = await getRawBody(req);
+          body = rawBody.toString('utf-8');
+        } else {
+          body = '';
+        }
       }
     }
 
