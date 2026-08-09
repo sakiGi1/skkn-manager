@@ -1,5 +1,5 @@
 import type { Handler } from '@netlify/functions';
-import bcrypt from 'bcryptjs';
+import * as bcrypt from 'bcryptjs';
 import { signToken } from './_shared/auth';
 import { ok, error, badRequest, optionsResponse } from './_shared/response';
 
