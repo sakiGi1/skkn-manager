@@ -1,0 +1,69 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-1.0.x"]
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Order {
+  id                  Int      @id @default(autoincrement())
+  code                String   @unique
+  deadline            String   @default("")
+  fileUrl             String   @default("") @map("file_url")
+  status              String   @default("Chưa nhận")
+  staff               String?
+  note                String   @default("")
+  isDeletedFromSource Boolean  @default(false) @map("is_deleted_from_source")
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  images  OrderImage[]
+  history OrderHistory[]
+
+  @@map("orders")
+}
+
+model OrderImage {
+  id           Int      @id @default(autoincrement())
+  orderId      Int      @map("order_id")
+  fileUrl      String   @map("file_url")
+  originalName String   @map("original_name")
+  uploadedAt   DateTime @default(now()) @map("uploaded_at")
+  uploadedBy   String   @map("uploaded_by")
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@map("order_images")
+}
+
+model OrderHistory {
+  id        Int      @id @default(autoincrement())
+  orderId   Int      @map("order_id")
+  changedBy String   @map("changed_by")
+  content   String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@map("order_history")
+}
+
+model SyncLog {
+  id                Int      @id @default(autoincrement())
+  status            String   // "success" | "error"
+  message           String
+  rowsAdded         Int      @default(0) @map("rows_added")
+  rowsUpdated       Int      @default(0) @map("rows_updated")
+  rowsMarkedDeleted Int      @default(0) @map("rows_marked_deleted")
+  triggeredBy       String   @map("triggered_by")
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  @@map("sync_logs")
+}
